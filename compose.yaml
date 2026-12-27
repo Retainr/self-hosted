@@ -1,0 +1,12 @@
+services:
+  portal:
+    build: .
+    restart: unless-stopped
+    environment:
+      RETAINR_OWNER_KEY: ${RETAINR_OWNER_KEY:?Generate the owner key first}
+    ports:
+      - "127.0.0.1:8182:8182"
+    volumes:
+      - portal-data:/app/data
+volumes:
+  portal-data:
