@@ -18,6 +18,9 @@ db.exec(`CREATE TABLE IF NOT EXISTS engagements (
  id INTEGER PRIMARY KEY, engagement INTEGER, description TEXT, cents INTEGER,
  status TEXT DEFAULT 'requested'
 )`);
+db.exec(
+  "CREATE TABLE IF NOT EXISTS reports(engagement INTEGER,title TEXT,content TEXT,PRIMARY KEY(engagement,title))",
+);
 const digest = (value) => createHash("sha256").update(value).digest();
 function fail(status, message) {
   throw Object.assign(Error(message), { status });
@@ -62,6 +65,11 @@ async function api(req) {
       admin,
       engagements: engagements.map((e) => ({
         ...e,
+        reports: db
+          .prepare(
+            "SELECT title,content FROM reports WHERE engagement=? ORDER BY title DESC",
+          )
+          .all(e.id),
         requests: db
           .prepare(
             "SELECT id,description,cents,status FROM requests WHERE engagement=? ORDER BY id DESC",
@@ -88,6 +96,17 @@ async function api(req) {
       data.currency,
     );
     return { key };
+  }
+  if (admin && req.url === "/api/report") {
+    if (
+      !Number.isSafeInteger(data.id) ||
+      !db.prepare("SELECT id FROM engagements WHERE id=?").get(data.id)
+    )
+      fail(404, "Unknown engagement.");
+    db.prepare(
+      "INSERT INTO reports(engagement,title,content) VALUES(?,?,?) ON CONFLICT(engagement,title) DO UPDATE SET content=excluded.content",
+    ).run(data.id, field(data.title, 120), field(data.content, 8000));
+    return {};
   }
   if (admin && req.url === "/api/rotate") {
     const key = randomBytes(32).toString("base64url");

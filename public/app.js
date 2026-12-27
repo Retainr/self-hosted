@@ -1,7 +1,8 @@
 const content = document.querySelector("#content");
 const notice = document.querySelector("#notice");
 const login = document.querySelector("#login");
-let token = location.hash.slice(1);
+let token =
+  location.hash.slice(1) || sessionStorage.getItem("retainr-access") || "";
 if (token) history.replaceState(null, "", location.pathname);
 async function call(path, data) {
   const response = await fetch("/api" + path, {
@@ -39,6 +40,7 @@ function action(parent, label, fn) {
 }
 async function render() {
   const { admin, engagements } = await call("");
+  sessionStorage.setItem("retainr-access", token);
   login.hidden = true;
   content.replaceChildren();
   if (admin) {
@@ -75,6 +77,10 @@ async function render() {
         notice.textContent =
           "New private client link: " + location.origin + "/#" + key;
       });
+    for (const report of e.reports) {
+      add(section, "h3", report.title);
+      add(section, "pre", report.content);
+    }
     if (!admin) {
       const description = add(section, "textarea", "");
       description.setAttribute("aria-label", "Describe your change request");
@@ -105,7 +111,11 @@ async function render() {
         );
     }
   }
-  action(content, "Lock portal", () => location.replace("/"));
+  action(content, "Lock portal", () => {
+    sessionStorage.removeItem("retainr-access");
+    token = "";
+    location.replace("/");
+  });
 }
 login.onsubmit = async (event) => {
   event.preventDefault();

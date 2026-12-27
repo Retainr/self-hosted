@@ -33,3 +33,7 @@ Run `node --test`. The integration test starts a temporary server, creates two p
 ## Licence
 
 MIT. This repository contains the standalone portal and blueprint builder. Existing hosted workspaces use a separate product.
+
+## Optional reporting tools
+
+An owner-operated tool can publish a client-visible report via `POST /api/report` with the owner Bearer token and JSON fields `id` (numeric engagement ID from `GET /api`), `title`, and `content` (plain text up to 8,000 characters). Reusing the same title updates that engagement's report. Review the text before sending. The portal works offline from any module store.
