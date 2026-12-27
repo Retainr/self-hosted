@@ -1,0 +1,33 @@
+name: Report a reproducible portal bug
+description: Report a problem with the self-hosted software using sample data.
+body:
+  - type: markdown
+    attributes:
+      value: This is a public issue. Use a sample engagement. Keep client records, private portal links, owner keys, database files and exports on your machine.
+  - type: input
+    id: version
+    attributes:
+      label: Retainr release
+      placeholder: v0.2.0
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Installation environment
+      description: Include your Node or Docker version and operating system.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps with sample data
+      description: Describe the smallest sequence that reproduces the issue and indicate whether you used the owner or client portal.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed result
+    validations:
+      required: true

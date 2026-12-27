@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Installation and recovery guide
+    url: https://github.com/Retainr/self-hosted#local-installation
+    about: Set up a customer-owned instance, restore a backup, or run the release tests.
+  - name: Volunteer for a real handover
+    url: https://github.com/Retainr/self-hosted/issues/1
+    about: Join the three-developer pilot with your setup and rough timing.
+  - name: One-time installation help
+    url: https://www.retainr.io/contact/
+    about: Enquire privately about a scoped installation or recovery rehearsal.
