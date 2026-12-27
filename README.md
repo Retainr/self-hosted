@@ -2,6 +2,8 @@
 
 Hand over a website with a clear scope. Give the client a private portal to request extra work, approve a quote and read maintenance reports. The MIT-licensed core runs on your machine using Node.js and SQLite. Every engagement, credential and report stays on infrastructure you choose. There is no Retainr account, licence check or runtime cloud dependency.
 
+Follow the [release feed](https://github.com/Retainr/self-hosted/releases.atom) for version updates, or enable release notifications under **Watch → Custom → Releases** on GitHub.
+
 ## Local installation
 
 From the extracted release with Node 24 installed, run:
