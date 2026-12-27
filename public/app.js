@@ -45,6 +45,20 @@ async function render() {
   content.replaceChildren();
   if (admin) {
     add(content, "h2", "Create a client portal");
+    const builder = add(content, "a", "Build a blueprint");
+    builder.href = "/blueprint";
+    action(content, "Export engagements", async () => {
+      const url = URL.createObjectURL(
+        new Blob([JSON.stringify({ version: 1, engagements }, null, 2)], {
+          type: "application/json",
+        }),
+      );
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "retainr-engagements.json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
     const source = add(
       content,
       "textarea",
@@ -78,6 +92,33 @@ async function render() {
         notice.textContent =
           "New private client link: " + location.origin + "/#" + key;
       });
+    if (admin) {
+      const editor = add(section, "details", "");
+      add(editor, "summary", "Write a client report");
+      const title = add(editor, "input", "");
+      title.placeholder = "Report title";
+      title.setAttribute("aria-label", "Report title");
+      title.maxLength = 120;
+      const message = add(editor, "textarea", "");
+      message.setAttribute("aria-label", "Client-facing report");
+      message.maxLength = 8000;
+      action(editor, "Publish to this portal", async () => {
+        if (!title.value.trim() || !message.value.trim())
+          throw Error("Enter the report title and text.");
+        if (
+          confirm(
+            "Publish this report to " +
+              e.title +
+              "? A matching title replaces the existing report.",
+          )
+        )
+          await call("/report", {
+            id: e.id,
+            title: title.value,
+            content: message.value,
+          });
+      });
+    }
     for (const report of e.reports) {
       add(section, "h3", report.title);
       add(section, "pre", report.content);
@@ -105,6 +146,15 @@ async function render() {
             cents: Math.round(Number(price.value) * 100),
           });
         });
+      }
+      if (admin && ["approved", "in_progress"].includes(r.status)) {
+        const starting = r.status === "approved";
+        action(section, starting ? "Start work" : "Mark delivered", () =>
+          call("/progress", {
+            id: r.id,
+            status: starting ? "in_progress" : "completed",
+          }),
+        );
       }
       if (!admin && r.status === "quoted")
         action(section, "Approve " + amount, () =>

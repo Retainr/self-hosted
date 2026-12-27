@@ -1,39 +1,43 @@
 # Retainr Self-Hosted
 
-Give a client a private place to see what their maintenance agreement covers, request extra work, and approve a price before you start. This standalone edition runs on your own machine. One Node process serves the portal and stores its records in SQLite. No Retainr account, AI key, cloud database, or package installation is required.
+Hand over a website with a clear scope. Give the client a private portal to request extra work, approve a quote and read maintenance reports. The MIT-licensed core runs on your machine using Node.js and SQLite. Every engagement, credential and report stays on infrastructure you choose. There is no Retainr account, licence check or runtime cloud dependency.
 
-## Try a website handover
+## Local installation
 
-Use Node.js 24. From this directory run:
+From the extracted release with Node 24 installed, run:
 
-```sh
-umask 077
-node -e "console.log('RETAINR_OWNER_KEY='+require('node:crypto').randomBytes(32).toString('hex'))" > .env
-node --env-file=.env server.js
-```
+    node scripts/start.mjs
 
-Generate the key once. Open http://127.0.0.1:8182 and paste the key from your local .env into the access field. Import the sample blueprint to create a portal. Open its private client link in a second browser window. Request a change, refresh the owner window, and send a quote. Refresh the client window to approve it. Approval records agreement in the portal. Payment collection is separate.
+Open http://127.0.0.1:8182. The owner retrieves the generated RETAINR_OWNER_KEY from the private local .env file using their own editor. Keep this key private. Running the command again preserves credentials and records. Set PORT, HOST and RETAINR_DATA to override the loopback address, port 8182 and ./data directory. The portal works without an internet connection after installation.
 
-Open docs/index.html directly to write a blueprint and preview it in your browser. Download the JSON, choose the file in the owner portal, review the text and import. Each import creates a separate client engagement. Supported currencies use two decimal places.
+For Docker, initialize the .env file by starting the Node command once and stopping it, or generate a new one in a fresh checkout with:
 
-## Install with your coding agent
+    (umask 077; set -C; openssl rand -hex 32 | sed 's/^/RETAINR_OWNER_KEY=/' > .env)
+    docker compose up --build -d
 
-Give your agent this instruction:
+Docker publishes only on loopback and stores records in the portal-data volume. Put your HTTPS reverse proxy in front before inviting clients. Rate-limit requests at that proxy. Verify hostname and certificate before sharing private links. Docker image downloads, domain renewal, hosting, backups, and any chosen integrations are the owner's responsibility. No external email or AI provider is required.
 
-> Install Retainr Self-Hosted from the official Retainr/self-hosted release on my server. Read the release README. Keep the owner key on that server. Configure a persistent data volume and HTTPS reverse proxy on my chosen domain. Run the tests and demonstrate a sample request, quote, and approval before inviting a client. Use my existing infrastructure. Ask before provisioning any paid services.
+## Hand over a website
 
-For Docker use the same local .env key and run `docker compose up --build -d`. The published port binds to loopback. Put an HTTPS reverse proxy in front before sharing client links remotely. Apply rate limits at the proxy. The owner key opens every engagement. Each private client link grants access to one engagement. Send it only to the intended client. Replace a compromised link from the owner view. To rotate the owner key update .env and restart.
+1. Open **Build a blueprint** in the portal. For a community site, describe the membership and moderation workflows included in maintenance, the change allowance, and which work needs a separate quote. Download the file.
+2. Import it once per engagement. Copy the private client link into your approved delivery channel. Use **Replace client link** if it is exposed. For a lost owner key, configure a new random key and restart.
+3. From a second browser window submit a change request. Refresh the owner view, quote the work, and have the client approve the exact price. Use **Start work**, then **Mark delivered** after delivery. Approval records agreement. Collect payment through the agency's chosen process.
+4. Publish a reviewed report under **Write a client report**. Include delivered work, remaining allowance and the next agreed priority. Use **Export engagements** for a portable JSON copy without access keys. Guard exports as client data.
 
-Back up the data directory or named volume while the service is stopped. Restore into a separate instance and verify the engagements before replacing a live instance. Retain a secure copy of your environment configuration. Local development, self-hosted production, and the existing hosted Retainr product use separate databases.
+## Backup and recovery
 
-## Verify
+For Node, run these commands from the release directory as the service owner. The first command produces a consistent SQLite snapshot while the service runs. Use a fresh filename per scheduled backup. Recovery requires a new directory.
 
-Run `node --test`. The integration test starts a temporary server, creates two portals, exercises quote approval and client isolation, and verifies persistence after a restart.
+    node scripts/storage.mjs backup /protected/backups/portal-2026-12-27.sqlite
+    node scripts/storage.mjs restore /protected/backups/portal-2026-12-27.sqlite ./recovery-check
+    RETAINR_DATA=./recovery-check PORT=8282 node scripts/start.mjs
 
-## Licence
+For Docker use `docker compose exec -T portal node scripts/storage.mjs backup /app/data/check.sqlite` with a unique filename, then `docker compose cp portal:/app/data/check.sqlite ./check.sqlite`. Move snapshots to restricted, customer-owned backup storage. Periodically remove redundant volume copies after verifying the external copy. Keep the owner key separately. Test the restored portal and client access before switching traffic. For upgrades rehearse against a restored copy and retain the old release and snapshot.
 
-MIT. This repository contains the standalone portal and blueprint builder. Existing hosted workspaces use a separate product.
+## Extensions and agents
 
-## Optional reporting tools
+The [deployment skill](.agents/skills/retainr-self-hosted-deployment/SKILL.md) guides customer-side agents through installation and recovery. The [Care Plan example](extensions/care-plan/README.md) is free and works locally.
 
-An owner-operated tool can publish a client-visible report via `POST /api/report` with the owner Bearer token and JSON fields `id` (numeric engagement ID from `GET /api`), `title`, and `content` (plain text up to 8,000 characters). Reusing the same title updates that engagement's report. Review the text before sending. The portal works offline from any module store.
+Extensions are separate owner-run programs. Declare compatible core versions, required permissions, data inputs, outputs, external destinations, installation and removal steps. Prefer exported JSON for read access. An owner credential grants broad access. Use it only in trusted tools and only against the explicitly configured local or HTTPS portal. There is no automatic plugin loading or licensing service. Use GET /api with a Bearer key for scoped reads and POST /api/report with the owner key and JSON fields id (engagement ID), title and content to publish reviewed plain text. Removing an extension preserves portal records. Test against a disposable instance before an upgrade.
+
+Run `node --test` to verify the release.

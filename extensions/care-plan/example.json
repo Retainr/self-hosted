@@ -1,0 +1,11 @@
+{
+  "month": "2026-12",
+  "allowanceMinutes": 120,
+  "entries": [
+    {
+      "delivered": "Updated the onboarding form and checked new member registration",
+      "minutes": 45
+    }
+  ],
+  "next": "Review the first week of member feedback."
+}

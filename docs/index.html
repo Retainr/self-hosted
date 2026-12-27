@@ -3,100 +3,34 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>Build a Retainr portal blueprint</title>
-  <style>
-    body {
-      max-width: 40rem;
-      margin: 3rem auto;
-      padding: 1rem;
-      font: 18px/1.5 system-ui;
-      color: #173f35;
-    }
-    label,
-    input,
-    textarea {
-      display: block;
-    }
-    input,
-    textarea,
-    button {
-      font: inherit;
-      padding: 0.5rem;
-    }
-    textarea {
-      width: 95%;
-    }
-    button {
-      margin: 1rem 0;
-    }
-    output {
-      display: block;
-      white-space: pre-wrap;
-    }
-  </style>
-  <h1>Build a client portal blueprint</h1>
-  <p>
-    Describe the service your client bought. Download the blueprint and import
-    it into your self-hosted Retainr portal.
-  </p>
-  <form>
-    <label
-      >Service name<input
-        name="title"
-        required
-        maxlength="120"
-        value="Website maintenance" /></label
-    ><label
-      >Included work and exclusions<textarea
-        name="scope"
-        required
-        maxlength="4000"
+  /><title>Retainr Self-Hosted installation guide</title>
+  <main>
+    <h1>Hand over a website with Retainr</h1>
+    <p>
+      Run the client portal on your server. Define the maintenance scope, quote
+      extra work and show the client what you delivered.
+    </p>
+    <ol>
+      <li>
+        <a href="https://github.com/Retainr/self-hosted/releases/latest"
+          >Download the current release</a
+        >
+        or <a href="https://github.com/Retainr/self-hosted">get the source</a>.
+      </li>
+      <li>
+        With Node 24 installed, run <code>node scripts/start.mjs</code> from the
+        extracted directory.
+      </li>
+      <li>
+        Open <code>http://127.0.0.1:8182/blueprint</code> on that machine to
+        build a service blueprint. Import the file from the owner portal.
+      </li>
+    </ol>
+    <p>
+      <a
+        href="https://github.com/Retainr/self-hosted/blob/main/.agents/skills/retainr-self-hosted-deployment/SKILL.md"
+        >Deployment instructions for your coding agent</a
       >
-Monthly updates and two hours of small edits. Additional work requires a separate quote.</textarea
-      ></label
-    ><label
-      >Currency (two decimal places)<select name="currency">
-        <option>USD</option>
-        <option>EUR</option>
-        <option>NZD</option>
-        <option>GBP</option>
-        <option>CAD</option>
-        <option>AUD</option>
-      </select></label
-    ><button>Download blueprint</button>
-  </form>
-  <h2>Client preview</h2>
-  <output></output>
-  <p>
-    <a href="https://github.com/Retainr/self-hosted"
-      >Install Retainr on your server</a
-    >
-  </p>
-  <script>
-    const form = document.querySelector("form");
-    const values = () => ({
-      version: 1,
-      ...Object.fromEntries(new FormData(form)),
-    });
-    function preview() {
-      const v = values();
-      document.querySelector("output").textContent =
-        v.title + "\n" + v.scope + "\nQuotes in " + v.currency;
-    }
-    form.oninput = preview;
-    preview();
-    form.onsubmit = (e) => {
-      e.preventDefault();
-      const url = URL.createObjectURL(
-        new Blob([JSON.stringify(values(), null, 2)], {
-          type: "application/json",
-        }),
-      );
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "retainr-blueprint.json";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    };
-  </script>
+    </p>
+  </main>
 </html>

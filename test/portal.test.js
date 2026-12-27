@@ -1,8 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
+import { promisify } from "node:util";
+import { execFile } from "node:child_process";
 import { once } from "node:events";
-import { mkdtemp, rm } from "node:fs/promises";
+import { cp, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomBytes } from "node:crypto";
@@ -17,12 +19,12 @@ test("two independent portals, scoped approval and durable state", async (t) => 
   const port = socket.address().port;
   await new Promise((resolve) => socket.close(resolve));
   let child;
-  async function start() {
+  async function start(dataDir = dir) {
     child = spawn(process.execPath, ["server.js"], {
       env: {
         ...process.env,
         RETAINR_OWNER_KEY: owner,
-        RETAINR_DATA: dir,
+        RETAINR_DATA: dataDir,
         PORT: String(port),
       },
     });
@@ -86,9 +88,56 @@ test("two independent portals, scoped approval and durable state", async (t) => 
     (await (await call(a)).json()).engagements[0].reports[0].content,
     report.content,
   );
+  assert.equal(
+    (await call(owner, "/progress", { id: 1, status: "completed" })).status,
+    409,
+  );
+  assert.equal(
+    (await call(a, "/progress", { id: 1, status: "in_progress" })).status,
+    404,
+  );
+  assert.equal(
+    (await call(owner, "/progress", { id: 1, status: "in_progress" })).status,
+    200,
+  );
+  assert.equal(
+    (await call(owner, "/progress", { id: 1, status: "completed" })).status,
+    200,
+  );
+  const extension = join(dir, "installed-example");
+  await cp("extensions/care-plan", extension, { recursive: true });
+  await promisify(execFile)(
+    process.execPath,
+    [
+      join(extension, "care-plan.mjs"),
+      join(extension, "example.json"),
+      "--publish",
+      "1",
+    ],
+    { env: { ...process.env, RETAINR_URL: base, RETAINR_OWNER_KEY: owner } },
+  );
+  await rm(extension, { recursive: true });
+  const afterRemoval = await (await call(a)).json();
+  assert.ok(
+    afterRemoval.engagements[0].reports.some((r) =>
+      r.content.includes("Remaining: 75 min"),
+    ),
+  );
+  assert.equal((await (await call(b)).json()).engagements[0].reports.length, 0);
+  const runStorage = (...args) =>
+    execFileSync(process.execPath, ["scripts/storage.mjs", ...args], {
+      env: { ...process.env, RETAINR_DATA: dir },
+      stdio: "pipe",
+    });
+  const snapshot = join(dir, "snapshot.sqlite"),
+    recovery = join(dir, "recovered");
+  runStorage("backup", snapshot);
+  assert.throws(() => runStorage("backup", snapshot));
+  runStorage("restore", snapshot, recovery);
+  assert.throws(() => runStorage("restore", snapshot, recovery));
   await stop();
-  await start();
+  await start(recovery);
   const state = await (await call(a)).json();
   assert.equal(state.engagements.length, 1);
-  assert.equal(state.engagements[0].requests[0].status, "approved");
+  assert.equal(state.engagements[0].requests[0].status, "completed");
 });

@@ -1,0 +1,3 @@
+# Monthly maintenance report example
+
+Bundled under the core MIT licence. Requires Node 24 and the Retainr report API available since 0.1.0. Copy this directory to your workstation or run it in the checkout. Edit example.json for one client. Run `node care-plan.mjs example.json` to review the text. You can paste it into the owner's report editor. For API publication configure RETAINR_URL and RETAINR_OWNER_KEY privately and run `node care-plan.mjs example.json --publish ENGAGEMENT_ID`. Reusing a title replaces that client's report. Remove the local tool to uninstall. Published reports remain on the owner's server.

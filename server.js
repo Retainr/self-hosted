@@ -21,6 +21,13 @@ db.exec(`CREATE TABLE IF NOT EXISTS engagements (
 db.exec(
   "CREATE TABLE IF NOT EXISTS reports(engagement INTEGER,title TEXT,content TEXT,PRIMARY KEY(engagement,title))",
 );
+if (
+  !db
+    .prepare("PRAGMA table_info(requests)")
+    .all()
+    .some((c) => c.name === "updatedAt")
+)
+  db.exec("ALTER TABLE requests ADD COLUMN updatedAt TEXT");
 const digest = (value) => createHash("sha256").update(value).digest();
 function fail(status, message) {
   throw Object.assign(Error(message), { status });
@@ -72,7 +79,7 @@ async function api(req) {
           .all(e.id),
         requests: db
           .prepare(
-            "SELECT id,description,cents,status FROM requests WHERE engagement=? ORDER BY id DESC",
+            "SELECT id,description,cents,status,updatedAt FROM requests WHERE engagement=? ORDER BY id DESC",
           )
           .all(e.id),
       })),
@@ -117,10 +124,9 @@ async function api(req) {
     return { key };
   }
   if (client && req.url === "/api/request") {
-    db.prepare("INSERT INTO requests(engagement,description) VALUES(?,?)").run(
-      client.id,
-      field(data.description, 2000),
-    );
+    db.prepare(
+      "INSERT INTO requests(engagement,description,updatedAt) VALUES(?,?,CURRENT_TIMESTAMP)",
+    ).run(client.id, field(data.description, 2000));
     return {};
   }
   let result;
@@ -133,21 +139,32 @@ async function api(req) {
       fail(400, "Invalid quote in cents.");
     result = db
       .prepare(
-        "UPDATE requests SET cents=?,status='quoted' WHERE id=? AND status='requested'",
+        "UPDATE requests SET cents=?,status='quoted',updatedAt=CURRENT_TIMESTAMP WHERE id=? AND status='requested'",
       )
       .run(data.cents, data.id);
   } else if (client && req.url === "/api/approve") {
     result = db
       .prepare(
-        "UPDATE requests SET status='approved' WHERE id=? AND engagement=? AND status='quoted' AND cents=?",
+        "UPDATE requests SET status='approved',updatedAt=CURRENT_TIMESTAMP WHERE id=? AND engagement=? AND status='quoted' AND cents=?",
       )
       .run(data.id, client.id, data.cents);
+  } else if (admin && req.url === "/api/progress") {
+    const previous = { in_progress: "approved", completed: "in_progress" };
+    if (!Object.hasOwn(previous, data.status))
+      fail(400, "Invalid work status.");
+    result = db
+      .prepare(
+        "UPDATE requests SET status=?, updatedAt=CURRENT_TIMESTAMP WHERE id=? AND status=?",
+      )
+      .run(data.status, data.id, previous[data.status]);
   } else fail(404, "Unknown route.");
   if (!result.changes) fail(409, "Refresh to see the current request.");
   return {};
 }
 const assets = new Map([
   ["/", ["public/index.html", "text/html"]],
+  ["/blueprint", ["public/blueprint.html", "text/html"]],
+  ["/blueprint.js", ["public/blueprint.js", "text/javascript"]],
   ["/app.js", ["public/app.js", "text/javascript"]],
   ["/example.json", ["examples/website-care.json", "application/json"]],
 ]);
