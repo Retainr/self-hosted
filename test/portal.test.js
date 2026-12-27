@@ -74,6 +74,18 @@ test("two independent portals, scoped approval and durable state", async (t) => 
   assert.equal((await call(a, "/approve", { id: 1, cents: 9900 })).status, 409);
   assert.equal((await call(a, "/approve", { id: 1, cents: 9500 })).status, 200);
   assert.equal((await call(a, "/approve", { id: 1, cents: 9500 })).status, 409);
+  const report = {
+    id: 1,
+    title: "December report",
+    content: "75 minutes remaining",
+  };
+  assert.equal((await call(a, "/report", report)).status, 404);
+  assert.equal((await call(owner, "/report", report)).status, 200);
+  assert.deepEqual((await (await call(b)).json()).engagements[0].reports, []);
+  assert.equal(
+    (await (await call(a)).json()).engagements[0].reports[0].content,
+    report.content,
+  );
   await stop();
   await start();
   const state = await (await call(a)).json();

@@ -70,6 +70,7 @@ async function render() {
     const section = add(content, "section", "");
     add(section, "h2", e.title);
     add(section, "p", e.scope);
+    if (admin) add(section, "small", "Engagement ID " + e.id);
     if (admin)
       action(section, "Replace client link", async () => {
         if (!confirm("Replace this client’s current access link?")) return;
