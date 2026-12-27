@@ -73,8 +73,9 @@ async function main() {
   if (!result.ok) throw Error("Portal returned " + result.status);
   console.log("Published " + report.title + " to engagement " + id);
 }
+import { realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href)
   main().catch((e) => {
     console.error(e.message);
     process.exitCode = 1;
