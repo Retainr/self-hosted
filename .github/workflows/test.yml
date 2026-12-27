@@ -11,3 +11,17 @@ jobs:
         with:
           node-version: '24'
       - run: node --test
+      - name: Verify container startup and persistent portal storage
+        shell: bash
+        run: |
+          export RETAINR_OWNER_KEY="$(openssl rand -hex 32)"
+          trap 'docker compose down -v' EXIT
+          docker compose up --build -d
+          for attempt in {1..30}; do
+            if curl -fsS http://localhost:8182/example.json -o /tmp/sample.json; then break; fi
+            sleep 1
+          done
+          curl -fsS -H "Authorization: Bearer $RETAINR_OWNER_KEY" -H 'Content-Type: application/json' --data-binary @/tmp/sample.json http://localhost:8182/api/import | jq -e '.key | length > 32' >/dev/null
+          docker compose down
+          docker compose up -d
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS -H "Authorization: Bearer $RETAINR_OWNER_KEY" http://localhost:8182/api | jq -e '.engagements[0].title == "Website maintenance"'
