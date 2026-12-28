@@ -1,4 +1,6 @@
-# Retainr Self-Hosted
+# Retainr Self-Hosted (original implementation)
+
+**Choosing a repository?** Use [Retainr/retainr-self-hosted](https://github.com/Retainr/retainr-self-hosted) for a new pilot installation. If you already run this original implementation, use the installation, release and recovery instructions below. The independent alpha starts with a fresh database and has no full migration from this implementation.
 
 Hand over a website with a clear scope. Give the client a private portal to request extra work, approve a quote and read maintenance reports. The MIT-licensed core runs on your machine using Node.js and SQLite. Every engagement, credential and report stays on infrastructure you choose. There is no Retainr account, licence check or runtime cloud dependency.
 
