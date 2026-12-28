@@ -2,3 +2,7 @@
 .env*
 data
 node_modules
+
+**/retainr-engagements*.json
+**/*.sqlite*
+**/.env*
