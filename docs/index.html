@@ -16,15 +16,23 @@
         <a href="https://github.com/Retainr/self-hosted/releases/latest"
           >Download the current release</a
         >
-        or <a href="https://github.com/Retainr/self-hosted">get the source</a>.
+        or <a href="https://github.com/Retainr/self-hosted">get the latest source</a>.
       </li>
       <li>
         With Node 24 installed, run <code>node scripts/start.mjs</code> from the
         extracted directory.
       </li>
       <li>
-        Open <code>http://127.0.0.1:8182/blueprint</code> on that machine to
-        build a service blueprint. Import the file from the owner portal.
+        Open <code>http://127.0.0.1:8182</code> on the same computer.
+        In the extracted folder,
+        open <code>.env</code> and copy the value after <code>RETAINR_OWNER_KEY=</code>
+        into <strong>Access key</strong>. Keep this key private.
+      </li>
+      <li>
+        Enter the portal name, included work and currency, then choose
+        <strong>Create portal</strong>. If your release shows
+        <strong>Build a blueprint</strong> instead, download the blueprint and
+        import it in the owner portal. Save the private link.
       </li>
     </ol>
     <p>

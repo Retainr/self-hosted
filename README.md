@@ -6,24 +6,33 @@ Follow the [release feed](https://github.com/Retainr/self-hosted/releases.atom) 
 
 ## Local installation
 
-From the extracted release with Node 24 installed, run:
+With **Node.js 24** installed, open a terminal in the source folder and run:
 
-    node scripts/start.mjs
+    npm start
 
-Open http://127.0.0.1:8182. The owner retrieves the generated RETAINR_OWNER_KEY from the private local .env file using their own editor. Keep this key private. Running the command again preserves credentials and records. Set PORT, HOST and RETAINR_DATA to override the loopback address, port 8182 and ./data directory. The portal works without an internet connection after installation.
+You can also run `node scripts/start.mjs` directly. Both commands start the same portal without installing packages.
 
-For Docker, initialize the .env file by starting the Node command once and stopping it, or generate a new one in a fresh checkout with:
+1. Leave the terminal open. Follow the address it prints (normally http://127.0.0.1:8182).
+2. Open the hidden `.env` file in the extracted folder with a local text editor. Copy only the value after `RETAINR_OWNER_KEY=` into **Access key** and choose **Open portal**. If you supplied your own key, use that instead.
+3. Enter a portal name, what’s included and the quote currency. Choose **Create portal**, then **Copy private link**. Save the link privately. A loopback link works only on this computer.
+
+Press Ctrl+C to stop. Start again in the same folder to keep your key and records. Set PORT, HOST and RETAINR_DATA to override the loopback address, port 8182 and ./data directory. The portal works without an internet connection after installation.
+
+For a fresh **Docker** installation, generate a private key once. Skip this command if you already have a `.env` file:
 
     (umask 077; set -C; openssl rand -hex 32 | sed 's/^/RETAINR_OWNER_KEY=/' > .env)
+
+Start Docker from the same directory:
+
     docker compose up --build -d
 
 Docker publishes only on loopback and stores records in the portal-data volume. Put your HTTPS reverse proxy in front before inviting clients. Rate-limit requests at that proxy. Verify hostname and certificate before sharing private links. Docker image downloads, domain renewal, hosting, backups, and any chosen integrations are the owner's responsibility. No external email or AI provider is required.
 
 ## Hand over a website
 
-1. Open **Build a blueprint** in the portal. For a community site, describe the membership and moderation workflows included in maintenance, the change allowance, and which work needs a separate quote. Download the file.
-2. Import it once per engagement. Copy the private client link into your approved delivery channel. Use **Replace client link** if it is exposed. For a lost owner key, configure a new random key and restart.
-3. From a second browser window submit a change request. Refresh the owner view, quote the work, and have the client approve the exact price. Use **Start work**, then **Mark delivered** after delivery. Approval records agreement. Collect payment through the agency's chosen process.
+1. Open **Create a client portal**. Describe the included work and which changes need a separate quote. To reuse a service, choose **Use a saved blueprint**, select a JSON file to fill the form, or choose **Paste a blueprint instead** and **Fill in the form**. Review the details. Each submission creates a separate portal.
+2. Select **Create portal** and save the private client link. Share it privately from your verified HTTPS site. Use **Replace client link** if it is lost or exposed. If you lose the owner key, set a new random key and restart.
+3. From a separate browser profile or private window, submit a change request. Refresh the owner view, quote the work, and have the client approve the exact price. Use **Start work**, then **Mark delivered** after delivery. Approval records agreement. Collect payment through the agency's chosen process.
 4. Publish a reviewed report under **Write a client report**. Include delivered work, remaining allowance and the next agreed priority. Use **Export engagements** for a portable JSON copy without access keys. Guard exports as client data.
 
 ## Backup and recovery

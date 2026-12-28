@@ -12,15 +12,25 @@ test("fresh setup is repeatable and upgrades a 0.1 database without guessing del
   for (const file of ["scripts", "server.js", "package.json"])
     await cp(file, join(root, file), { recursive: true });
   async function launch() {
-    const env = { ...process.env, PORT: "0" };
+    const env = { ...process.env, HOST: "127.0.0.1", PORT: "0" };
     delete env.RETAINR_OWNER_KEY;
     delete env.RETAINR_DATA;
     const child = spawn(process.execPath, ["scripts/start.mjs"], {
       cwd: root,
       env,
     });
+    t.after(() => {
+      if (child.exitCode === null && !child.signalCode) child.kill();
+    });
+    let output = "";
+    const ready = new Promise((resolve) => {
+      child.stdout.on("data", (chunk) => {
+        output += chunk;
+        if (output.includes("Retainr portal ready")) resolve();
+      });
+    });
     await Promise.race([
-      once(child.stdout, "data"),
+      ready,
       once(child, "exit").then(() => {
         throw Error("startup failed");
       }),
@@ -28,6 +38,9 @@ test("fresh setup is repeatable and upgrades a 0.1 database without guessing del
     const stopped = once(child, "exit");
     child.kill();
     await stopped;
+    assert.doesNotMatch(output, /[a-f0-9]{64}/i);
+    assert.match(output, /Open http:\/\/127\.0\.0\.1:[1-9]\d* in your browser/);
+    assert.match(output, /open \.env in this folder/);
   }
   await launch();
   const secret = await readFile(join(root, ".env"), "utf8");
