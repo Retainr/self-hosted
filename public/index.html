@@ -22,22 +22,69 @@
       padding: 1rem 0;
       border-top: 1px solid #b6c6ba;
     }
+    * { box-sizing: border-box; }
+    h1, h2, p, a { overflow-wrap: anywhere; }
+    h1 { line-height: 1.12; font-size: clamp(1.65rem, 6vw, 2.2rem); }
+    label { display: block; font-weight: 600; }
+    summary { cursor: pointer; font-weight: 600; }
+    details { margin: .8rem 0; }
     button,
+    select,
     input,
     textarea {
       font: inherit;
       padding: 0.5rem;
       margin: 0.25rem 0;
     }
+    input, textarea, select {
+      max-width: 100%;
+      background: white;
+      color: inherit;
+      font-weight: 400;
+      border: 1px solid #849e95;
+      border-radius: .4rem;
+    }
+    label input, textarea { display: block; width: 100%; }
+    select { margin-left: .5rem; }
     textarea {
-      width: 95%;
-      min-height: 5rem;
+      min-height: 6.5rem;
     }
     button {
       background: #174c41;
       color: white;
       border: 0;
       cursor: pointer;
+      border-radius: .4rem;
+      padding-inline: 1rem;
+    }
+    button:hover { background: #0b392f; }
+    button:disabled { opacity: .65; cursor: wait; }
+    a { color: #175746; }
+    :focus-visible { outline: 3px solid #3367ba; outline-offset: 3px; }
+    #login, .setup, #notice:not(:empty) {
+      background: white;
+      border: 1px solid #d3dfd9;
+      border-radius: .8rem;
+      padding: clamp(1rem, 4vw, 1.7rem);
+    }
+    #login { max-width: 28rem; margin: 0 auto; }
+    main:has(#login:not([hidden])) h1 { text-align: center; }
+    #login input, #login button { display: block; width: 100%; }
+    #login button { margin-top: .75rem; }
+    #login details, .help, #notice { font-size: .94rem; }
+    #login p:last-child { margin-bottom: 0; }
+    #notice:empty { display: none; }
+    #notice { margin: 1rem 0; overflow-wrap: anywhere; }
+    #notice input { width: 100%; }
+    .setup > summary { font: bold 1.45rem Georgia, serif; }
+    .setup form { border: none; padding-bottom: 0; }
+    .setup label { margin-bottom: .85rem; }
+    .setup details { margin: 1rem 0 0; }
+    .setup details summary { font-size: .94rem; }
+    .setup form p { margin: 0 0 .85rem; }
+    @media (max-width: 540px) {
+      body { margin-block: 1.5rem; padding: 0 1rem; }
+      .setup button, #notice button { width: 100%; }
     }
     pre {
       white-space: pre-wrap;
@@ -47,12 +94,55 @@
   <main>
     <h1>Retainr client portal</h1>
     <form id="login">
-      <label
-        >Access key <input type="password" required id="key" autocomplete="off"
-      /></label>
+      <label for="key">Access key</label>
+      <input type="password" required id="key" autocomplete="off" spellcheck="false" />
       <button>Open portal</button>
+      <details>
+        <summary>Where do I find my key?</summary>
+        <p><strong>Site owners</strong> can open <code>.env</code> in the Retainr
+          folder and copy the value after <code>RETAINR_OWNER_KEY=</code>.
+          In a hosting dashboard, check your environment settings.</p>
+        <p><strong>Clients</strong> can open the private link from their service provider.
+          Ask for a new link if you lost yours.</p>
+      </details>
     </form>
-    <p id="notice" role="status"></p>
+    <div id="notice" role="status"></div>
+    <template id="new-portal">
+      <details class="setup">
+        <summary>Create a client portal</summary>
+        <form method="post">
+          <p class="help">Your client will see the name and scope. You choose when to share the link.</p>
+          <label>Portal name
+            <input name="title" required maxlength="120" placeholder="e.g. Pine Studio website care" />
+          </label>
+          <label>What’s included?
+            <textarea name="scope" required maxlength="4000" placeholder="Monthly updates and two hours of edits. I’ll quote extra work before starting."></textarea>
+          </label>
+          <label>Quote currency
+            <select name="currency">
+              <option>USD</option>
+              <option>EUR</option>
+              <option>NZD</option>
+              <option>GBP</option>
+              <option>CAD</option>
+              <option>AUD</option>
+            </select>
+          </label>
+          <button type="submit">Create portal</button>
+        </form>
+        <details>
+          <summary>Use a saved blueprint</summary>
+          <p class="help">Choose a blueprint file to fill in the form.
+            You can also <a href="/blueprint">build a reusable blueprint</a>.</p>
+          <input type="file" accept=".json" aria-label="Load a blueprint file" />
+          <details>
+            <summary>Paste a blueprint instead</summary>
+            <textarea aria-label="Service blueprint JSON" placeholder="Paste blueprint JSON here"></textarea>
+            <button type="button">Fill in the form</button>
+          </details>
+        </details>
+      </details>
+    </template>
     <div id="content"></div>
   </main>
   <script src="/app.js" type="module"></script>

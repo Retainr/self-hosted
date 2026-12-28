@@ -195,5 +195,14 @@ http
   .listen(
     Number(process.env.PORT || 8182),
     process.env.HOST || "127.0.0.1",
-    () => console.info("Retainr portal ready"),
+    function () {
+      const { address, port } = this.address();
+      const local = address === "127.0.0.1" || address === "::1";
+      const host = address === "::1" ? "[::1]" : address;
+      console.info(
+        local
+          ? `Retainr portal ready. Open http://${host}:${port} in your browser.`
+          : "Retainr portal ready",
+      );
+    },
   );

@@ -28,5 +28,10 @@ if (!process.env.RETAINR_OWNER_KEY) {
     unlinkSync(temp);
   }
   process.loadEnvFile(".env");
+  if (!process.env.RETAINR_OWNER_KEY)
+    throw Error("Add RETAINR_OWNER_KEY to the existing .env file and restart.");
+  console.info(
+    "For owner access, open .env in this folder and copy only the value after RETAINR_OWNER_KEY=. Keep it private.",
+  );
 }
 await import("../server.js");
