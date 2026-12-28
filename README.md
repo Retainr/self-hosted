@@ -43,3 +43,5 @@ The [deployment skill](.agents/skills/retainr-self-hosted-deployment/SKILL.md) g
 Extensions are separate owner-run programs. Declare compatible core versions, required permissions, data inputs, outputs, external destinations, installation and removal steps. Prefer exported JSON for read access. An owner credential grants broad access. Use it only in trusted tools and only against the explicitly configured local or HTTPS portal. There is no automatic plugin loading or licensing service. Use GET /api with a Bearer key for scoped reads and POST /api/report with the owner key and JSON fields id (engagement ID), title and content to publish reviewed plain text. Removing an extension preserves portal records. Test against a disposable instance before an upgrade.
 
 Run `node --test` to verify the release.
+
+[Source provenance and release checks](PROVENANCE.md)
